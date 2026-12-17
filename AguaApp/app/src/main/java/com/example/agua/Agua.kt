@@ -16,7 +16,7 @@ object Agua {
     fun vasos(c:Context,dia:String=hoy())=prefs(c).getInt("g_"+dia,0)
     fun agregarVaso(c:Context)=agregarMl(c,ML)
     fun agregarMl(c:Context,ml:Int) {
-        val p=prefs(c); p.edit().putInt("g_"+hoy(),vasos(c)+ml/ML).putInt("ml_"+hoy(),p.getInt("ml_"+hoy(),0)+ml).putBoolean("pendiente",false).apply()
+        val p=prefs(c); val totalMl=p.getInt("ml_"+hoy(),vasos(c)*ML)+ml\n        p.edit().putInt("g_"+hoy(),totalMl/ML).putInt("ml_"+hoy(),totalMl).putBoolean("pendiente",false).apply()
         val alarm=c.getSystemService(AlarmManager::class.java)
         alarm.cancel(pending(c,"FOLLOWUP"))
         c.getSystemService(NotificationManager::class.java).cancel(1)
