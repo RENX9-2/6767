@@ -30,7 +30,6 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = bg
         window.navigationBarColor = bg
-        if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         Agua.canal(this)
 
         val page = LinearLayout(this).apply {
@@ -129,6 +128,43 @@ class MainActivity : Activity() {
 
         setContentView(scroll)
         refrescar()
+        window.decorView.post { solicitarPermisoNotificaciones() }
+    }
+
+
+    private fun solicitarPermisoNotificaciones() {
+        if (Build.VERSION.SDK_INT < 33) {
+            Agua.programarSiguiente(this)
+            return
+        }
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            Agua.programarSiguiente(this)
+            return
+        }
+
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Activa los recordatorios")
+            .setMessage("Agua puede enviarte avisos cada cierto tiempo para recordarte hidratarte. ¿Quieres permitir las notificaciones?")
+            .setPositiveButton("Continuar") { _, _ ->
+                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 100)
+            }
+            .setNegativeButton("Ahora no", null)
+            .show()
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 100 &&
+            grantResults.isNotEmpty() &&
+            grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            Agua.programarSiguiente(this)
+            Toast.makeText(this, "Recordatorios activados 💧", Toast.LENGTH_SHORT).show()
+        }
     }
 
     override fun onResume() {
