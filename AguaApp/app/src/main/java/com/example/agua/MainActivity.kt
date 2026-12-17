@@ -17,6 +17,8 @@ class MainActivity : Activity() {
     private lateinit var progress: ProgressBar
     private lateinit var statusText: TextView
     private lateinit var historyBox: LinearLayout
+    private lateinit var vasosStatText: TextView
+    private lateinit var remainingStatText: TextView
 
     private val bg = Color.rgb(14, 11, 29)
     private val panel = Color.rgb(29, 25, 49)
@@ -140,7 +142,9 @@ class MainActivity : Activity() {
             setPadding(dp(15), dp(14), dp(12), dp(12))
             background = solid(panel, 19)
             addView(label(icon, 17, accent, true))
-            addView(label(value, 24, white, true).apply { tag = "stat_value_$title"; setPadding(0, dp(5), 0, 0) })
+            val valueView = label(value, 24, white, true).apply { setPadding(0, dp(5), 0, 0) }
+            if (title == "Vasos") vasosStatText = valueView else remainingStatText = valueView
+            addView(valueView)
             addView(label(title, 12, muted, false))
         }
 
@@ -155,8 +159,8 @@ class MainActivity : Activity() {
             vasos == 0 -> "¡Empieza con tu primer vaso!"
             else -> "Te faltan ${meta - vasos} vasos para tu meta."
         }
-        findViewByTag<TextView>("stat_value_Vasos")?.text = vasos.toString()
-        findViewByTag<TextView>("stat_value_Por completar")?.text = (meta - vasos).coerceAtLeast(0).toString()
+        vasosStatText.text = vasos.toString()
+        remainingStatText.text = (meta - vasos).coerceAtLeast(0).toString()
 
         historyBox.removeAllViews()
         val entries = Agua.historial(this).take(7)
